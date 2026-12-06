@@ -18,10 +18,116 @@
         <a href="/login.html">Log in</a>
       </nav>
     </header>
-    <main class="container" id="app">
+
+    <main class="container">
       <h1>Portfolio</h1>
-      <p class="muted">Coming soon.</p>
+
+      <section class="summary" id="summary">
+        <div class="card stat">
+          <span class="stat-label">Total value</span>
+          <span class="stat-value" id="total-value">--</span>
+        </div>
+        <div class="card stat">
+          <span class="stat-label">Cash</span>
+          <span class="stat-value" id="cash">--</span>
+        </div>
+        <div class="card stat">
+          <span class="stat-label">Invested</span>
+          <span class="stat-value" id="positions-value">--</span>
+        </div>
+        <div class="card stat">
+          <span class="stat-label">Total return</span>
+          <span class="stat-value" id="total-return">--</span>
+        </div>
+      </section>
+
+      <div class="layout">
+        <section class="card order-panel">
+          <h2>Trade</h2>
+          <form id="quote-form" class="row">
+            <input id="ticker-input" type="text" placeholder="Ticker, e.g. AAPL" autocomplete="off" maxlength="10" required />
+            <button type="submit" class="btn">Get quote</button>
+          </form>
+
+          <div id="quote-box" class="quote-box hidden">
+            <div class="quote-ticker" id="quote-ticker"></div>
+            <div class="quote-price" id="quote-price"></div>
+            <div class="quote-change" id="quote-change"></div>
+          </div>
+
+          <form id="order-form" class="hidden">
+            <div class="side-toggle">
+              <button type="button" class="side-btn active" data-side="BUY">Buy</button>
+              <button type="button" class="side-btn" data-side="SELL">Sell</button>
+            </div>
+            <label class="field">
+              Shares
+              <input id="quantity-input" type="number" min="1" step="1" value="1" required />
+            </label>
+            <div class="estimate">
+              <span>Estimated total</span>
+              <strong id="estimate-total">--</strong>
+            </div>
+            <p class="muted small" id="owned-line"></p>
+            <button type="submit" class="btn btn-primary full" id="review-btn">Review order</button>
+          </form>
+
+          <div id="confirm-box" class="confirm-box hidden">
+            <p id="confirm-text"></p>
+            <p class="muted small">The final price is set when the order fills.</p>
+            <div class="row">
+              <button type="button" class="btn" id="cancel-btn">Cancel</button>
+              <button type="button" class="btn btn-primary" id="confirm-btn">Confirm</button>
+            </div>
+          </div>
+
+          <p id="order-message" class="message"></p>
+        </section>
+
+        <section class="card">
+          <h2>Positions</h2>
+          <p class="muted" id="positions-empty">No positions yet. Buy a stock to get started.</p>
+          <div class="table-wrap">
+            <table id="positions-table" class="hidden">
+              <thead>
+                <tr>
+                  <th>Ticker</th>
+                  <th class="num">Shares</th>
+                  <th class="num">Avg cost</th>
+                  <th class="num">Price</th>
+                  <th class="num">Value</th>
+                  <th class="num">P&amp;L</th>
+                </tr>
+              </thead>
+              <tbody id="positions-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2>Recent orders</h2>
+        <p class="muted" id="orders-empty">No orders yet.</p>
+        <div class="table-wrap">
+          <table id="orders-table" class="hidden">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Side</th>
+                <th>Ticker</th>
+                <th class="num">Shares</th>
+                <th class="num">Price</th>
+                <th class="num">Total</th>
+              </tr>
+            </thead>
+            <tbody id="orders-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <p id="page-error" class="message error"></p>
     </main>
+
     <script type="module" src="/js/portfolio.js"></script>
   </body>
 </html>
