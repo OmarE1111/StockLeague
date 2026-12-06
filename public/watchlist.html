@@ -20,7 +20,28 @@
     </header>
     <main class="container" id="app">
       <h1>Watchlist</h1>
-      <p class="muted">Coming soon.</p>
+
+      <section class="card">
+        <h2>Add a stock</h2>
+        <form id="watchlist-form" class="row">
+          <input
+            id="ticker-input"
+            type="text"
+            placeholder="Example: AAPL"
+            maxlength="10"
+            aria-label="Stock ticker"
+            required
+          />
+          <button class="btn btn-primary" type="submit">Add</button>
+        </form>
+        <p id="watchlist-message" class="message muted" role="status"></p>
+      </section>
+
+      <section class="card">
+        <h2>Saved stocks</h2>
+        <p id="watchlist-status" class="muted">Loading watchlist...</p>
+        <div id="watchlist-list"></div>
+      </section>
     </main>
     <script type="module" src="/js/watchlist.js"></script>
   </body>

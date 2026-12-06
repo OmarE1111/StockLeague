@@ -19,8 +19,53 @@
       </nav>
     </header>
     <main class="container" id="app">
-      <h1>Stock Detail</h1>
-      <p class="muted">Coming soon.</p>
+      <h1>Stocks</h1>
+
+      <section class="card">
+        <h2>Search stocks</h2>
+        <form id="stock-search-form" class="row">
+          <input
+            id="stock-search-input"
+            type="text"
+            placeholder="Search by company or ticker"
+            aria-label="Stock search"
+            required
+          />
+          <button class="btn btn-primary" type="submit">Search</button>
+        </form>
+        <p id="stock-search-message" class="message muted" role="status"></p>
+        <div id="stock-search-results"></div>
+      </section>
+
+      <section class="card" id="stock-detail-section">
+        <h2>Stock detail</h2>
+        <p id="stock-detail-status" class="muted">Search for a stock to view details.</p>
+        <div id="stock-detail" class="hidden">
+          <div class="row" style="justify-content: space-between; align-items: center">
+            <div>
+              <div id="stock-ticker" class="quote-ticker"></div>
+              <div id="stock-price" class="quote-price"></div>
+              <div id="stock-change" class="small"></div>
+            </div>
+            <button id="add-watchlist-button" class="btn btn-primary" type="button">
+              Add to watchlist
+            </button>
+          </div>
+
+          <div class="summary quote-box">
+            <p class="stat"><span class="stat-label">Open</span><span id="stock-open" class="stat-value"></span></p>
+            <p class="stat"><span class="stat-label">High</span><span id="stock-high" class="stat-value"></span></p>
+            <p class="stat"><span class="stat-label">Low</span><span id="stock-low" class="stat-value"></span></p>
+            <p class="stat"><span class="stat-label">Previous close</span><span id="stock-close" class="stat-value"></span></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Recent news</h2>
+        <p id="stock-news-status" class="muted">No stock selected.</p>
+        <div id="stock-news"></div>
+      </section>
     </main>
     <script type="module" src="/js/stock.js"></script>
   </body>
