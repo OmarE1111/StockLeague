@@ -15,6 +15,7 @@ const highElement = document.getElementById("stock-high");
 const lowElement = document.getElementById("stock-low");
 const closeElement = document.getElementById("stock-close");
 const addWatchlistButton = document.getElementById("add-watchlist-button");
+const tradeButton = document.getElementById("trade-button");
 const newsStatus = document.getElementById("stock-news-status");
 const newsList = document.getElementById("stock-news");
 
@@ -41,6 +42,7 @@ function setDetailMessage(text, isError = false) {
 async function loadStock(ticker) {
   selectedTicker = ticker.toUpperCase();
   const encodedTicker = encodeURIComponent(selectedTicker);
+  tradeButton.href = `/portfolio.html?ticker=${encodedTicker}`;
 
   detail.classList.add("hidden");
   setDetailMessage(`Loading ${selectedTicker}...`);

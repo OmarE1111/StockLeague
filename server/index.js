@@ -1,5 +1,7 @@
 import "dotenv/config";
 import express from "express";
+import session from "express-session";
+import connectPgSimple from "connect-pg-simple";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { pool } from "./db.js";
@@ -14,7 +16,28 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public");
 
+const PgSessionStore = connectPgSimple(session);
+const isProduction = process.env.NODE_ENV === "production";
+
+if (isProduction) {
+  app.set("trust proxy", 1);
+}
+
 app.use(express.json());
+app.use(
+  session({
+    store: new PgSessionStore({ pool, createTableIfMissing: true }),
+    secret: process.env.SESSION_SECRET || "dev-only-secret-change-me",
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: isProduction,
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    },
+  })
+);
 app.use(express.static(publicDir));
 
 app.get("/api/health", async (req, res) => {

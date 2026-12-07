@@ -18,10 +18,27 @@
         <a href="/login.html">Log in</a>
       </nav>
     </header>
-    <main class="container" id="app">
-      <h1>Log in</h1>
-      <p class="muted">Coming soon.</p>
+
+    <main class="container">
+      <section class="card auth-card">
+        <h1>Log in</h1>
+        <form id="login-form" class="auth-form" novalidate>
+          <label class="field">
+            Username or email
+            <input id="identifier" type="text" autocomplete="username" required />
+          </label>
+          <label class="field">
+            Password
+            <input id="password" type="password" autocomplete="current-password" required />
+          </label>
+          <button type="submit" class="btn btn-primary full" id="auth-submit">Log in</button>
+        </form>
+        <p id="auth-message" class="message" role="alert"></p>
+        <p class="muted small">New to StockLeague? <a href="/signup.html">Create an account</a></p>
+      </section>
     </main>
+
+    <script type="module" src="/js/nav.js"></script>
     <script type="module" src="/js/login.js"></script>
   </body>
 </html>
