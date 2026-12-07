@@ -18,10 +18,70 @@
         <a href="/login.html">Log in</a>
       </nav>
     </header>
-    <main class="container" id="app">
-      <h1>Home</h1>
-      <p class="muted">Coming soon.</p>
+
+    <main class="container">
+      <section class="hero">
+        <h1>Dashboard</h1>
+        <p class="muted">Research real stocks, trade with $100,000 of virtual cash, and compete with friends.</p>
+        <form id="home-search-form" class="row hero-search">
+          <input id="home-search-input" type="text" placeholder="Look up a ticker, e.g. NVDA" autocomplete="off" maxlength="10" required />
+          <button type="submit" class="btn btn-primary">Go</button>
+        </form>
+        <p class="small muted">Don't know the ticker? <a href="/stock.html">Search by company name</a>.</p>
+      </section>
+
+      <section class="summary">
+        <a class="card stat stat-link" href="/portfolio.html">
+          <span class="stat-label">Total value</span>
+          <span class="stat-value" id="home-total-value">--</span>
+        </a>
+        <a class="card stat stat-link" href="/portfolio.html">
+          <span class="stat-label">Cash</span>
+          <span class="stat-value" id="home-cash">--</span>
+        </a>
+        <a class="card stat stat-link" href="/portfolio.html">
+          <span class="stat-label">Positions</span>
+          <span class="stat-value" id="home-position-count">--</span>
+        </a>
+        <a class="card stat stat-link" href="/portfolio.html">
+          <span class="stat-label">Total return</span>
+          <span class="stat-value" id="home-total-return">--</span>
+        </a>
+      </section>
+
+      <div class="home-grid">
+        <section class="card">
+          <div class="card-header">
+            <h2>Watchlist</h2>
+            <a class="small" href="/watchlist.html">View all</a>
+          </div>
+          <p class="muted" id="home-watchlist-status">Loading...</p>
+          <ul class="mini-list" id="home-watchlist"></ul>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>Recent trades</h2>
+            <a class="small" href="/portfolio.html">View portfolio</a>
+          </div>
+          <p class="muted" id="home-orders-status">Loading...</p>
+          <ul class="mini-list" id="home-orders"></ul>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Leagues</h2>
+          <a class="small" href="/leagues.html">Open leagues</a>
+        </div>
+        <p class="muted">Create a private league with friends, share the invite code, and climb the leaderboard. Coming soon.</p>
+      </section>
+
+      <p class="small muted" id="home-server-status"></p>
     </main>
+
+    <script type="module" src="/js/nav.js"></script>
+
     <script type="module" src="/js/home.js"></script>
   </body>
 </html>

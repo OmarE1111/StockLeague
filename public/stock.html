@@ -47,9 +47,12 @@
               <div id="stock-price" class="quote-price"></div>
               <div id="stock-change" class="small"></div>
             </div>
-            <button id="add-watchlist-button" class="btn btn-primary" type="button">
-              Add to watchlist
-            </button>
+            <div class="row">
+              <button id="add-watchlist-button" class="btn" type="button">
+                Add to watchlist
+              </button>
+              <a id="trade-button" class="btn btn-primary" href="/portfolio.html">Trade</a>
+            </div>
           </div>
 
           <div class="summary quote-box">
@@ -67,6 +70,7 @@
         <div id="stock-news"></div>
       </section>
     </main>
+    <script type="module" src="/js/nav.js"></script>
     <script type="module" src="/js/stock.js"></script>
   </body>
 </html>

@@ -16,7 +16,8 @@ async function request(method, url, body) {
     data = JSON.parse(text);
   }
 
-  if (response.status === 401) {
+  const onAuthPage = window.location.pathname === "/login.html" || window.location.pathname === "/signup.html";
+  if (response.status === 401 && !url.startsWith("/api/auth/") && !onAuthPage) {
     window.location.href = "/login.html";
     throw new Error("Please log in");
   }

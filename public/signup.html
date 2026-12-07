@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create your account | StockLeague</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a href="/" class="logo">StockLeague</a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/stock.html">Stocks</a>
+        <a href="/watchlist.html">Watchlist</a>
+        <a href="/portfolio.html">Portfolio</a>
+        <a href="/leagues.html">Leagues</a>
+        <a href="/login.html">Log in</a>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section class="card auth-card">
+        <h1>Create your account</h1>
+        <form id="signup-form" class="auth-form" novalidate>
+          <label class="field">
+            Username
+            <input id="username" type="text" autocomplete="username" minlength="3" maxlength="40" required />
+            <span class="small muted">3 to 40 letters, numbers or underscores</span>
+          </label>
+          <label class="field">
+            Email
+            <input id="email" type="email" autocomplete="email" required />
+          </label>
+          <label class="field">
+            Password
+            <input id="password" type="password" autocomplete="new-password" minlength="8" required />
+            <span class="small muted">At least 8 characters</span>
+          </label>
+          <label class="field">
+            Confirm password
+            <input id="confirm-password" type="password" autocomplete="new-password" required />
+          </label>
+          <button type="submit" class="btn btn-primary full" id="auth-submit">Sign up</button>
+        </form>
+        <p id="auth-message" class="message" role="alert"></p>
+        <p class="muted small">Already have an account? <a href="/login.html">Log in</a></p>
+      </section>
+    </main>
+
+    <script type="module" src="/js/nav.js"></script>
+    <script type="module" src="/js/signup.js"></script>
+  </body>
+</html>
