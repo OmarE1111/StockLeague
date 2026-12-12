@@ -145,15 +145,78 @@ export async function getQuote(rawTicker) {
   return quote;
 }
 
-// This endpoint is kept as an honest placeholder for frontend compatibility.
-// Candlestick history is unavailable on the current Finnhub plan.
-export async function getHistory(rawTicker, rawRange = "1M") {
-  normalizeTicker(rawTicker);
+// Price history comes from Twelve Data, because Finnhub's free plan has none.
+// Results are cached for an hour to stay inside the free plan's daily limit.
+const TWELVE_DATA_URL = process.env.TWELVE_DATA_BASE_URL || "https://api.twelvedata.com";
+const HISTORY_CACHE_MS = 60 * 60 * 1000;
+const historyCache = new Map();
+const HISTORY_RANGES = {
+  "1W": 5,
+  "1M": 22,
+  "3M": 63,
+  "6M": 126,
+  "1Y": 252,
+};
 
-  throw httpError(
-    503,
-    "Historical price data is unavailable with the current Finnhub plan"
-  );
+export async function getHistory(rawTicker, rawRange = "1M") {
+  const ticker = normalizeTicker(rawTicker);
+
+  let range = "1M";
+  if (typeof rawRange === "string" && rawRange !== "") {
+    range = rawRange.toUpperCase();
+  }
+  const outputSize = HISTORY_RANGES[range];
+  if (!outputSize) {
+    throw httpError(400, "Range must be 1W, 1M, 3M, 6M or 1Y");
+  }
+
+  const cacheKey = `${ticker}:${range}`;
+  const cached = historyCache.get(cacheKey);
+  if (cached && Date.now() - cached.savedAt < HISTORY_CACHE_MS) {
+    return cached.history;
+  }
+
+  const apiKey = process.env.TWELVE_DATA_API_KEY;
+  if (!apiKey) {
+    throw httpError(500, "TWELVE_DATA_API_KEY is missing from .env");
+  }
+
+  const url = new URL(`${TWELVE_DATA_URL}/time_series`);
+  url.searchParams.set("symbol", ticker);
+  url.searchParams.set("interval", "1day");
+  url.searchParams.set("outputsize", String(outputSize));
+  url.searchParams.set("apikey", apiKey);
+
+  const response = await fetch(url);
+  if (response.status === 429) {
+    throw httpError(503, "Price history rate limit reached. Try again in a minute.");
+  }
+  if (!response.ok) {
+    throw httpError(502, `Price history request failed (${response.status})`);
+  }
+
+  const data = await response.json();
+  if (data.status === "error") {
+    if (data.code === 429) {
+      throw httpError(503, "Price history rate limit reached. Try again in a minute.");
+    }
+    if (data.code === 400 || data.code === 404) {
+      throw httpError(404, `No price history found for ${ticker}`);
+    }
+    throw httpError(502, "Price history provider returned an error");
+  }
+  if (!Array.isArray(data.values) || data.values.length === 0) {
+    throw httpError(404, `No price history found for ${ticker}`);
+  }
+
+  const points = data.values
+    .map((bar) => ({ date: String(bar.datetime).slice(0, 10), value: Number(bar.close) }))
+    .filter((point) => Number.isFinite(point.value))
+    .reverse();
+
+  const history = { ticker, range, points };
+  historyCache.set(cacheKey, { history, savedAt: Date.now() });
+  return history;
 }
 
 // Get recent Finnhub company-news articles for one ticker.

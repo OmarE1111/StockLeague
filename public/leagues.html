@@ -18,9 +18,99 @@
         <a href="/login.html">Log in</a>
       </nav>
     </header>
-    <main class="container" id="app">
+    <main class="container">
       <h1>Leagues</h1>
-      <p class="muted">Coming soon.</p>
+
+      <section id="leagues-home">
+        <div class="league-forms">
+          <section class="card">
+            <h2>Create a league</h2>
+            <form id="create-form" class="league-form" novalidate>
+              <label class="field">
+                League name
+                <input id="league-name" type="text" maxlength="80" placeholder="e.g. CSS 481 Traders" required />
+              </label>
+              <label class="field">
+                End date
+                <input id="league-end" type="date" required />
+              </label>
+              <button type="submit" class="btn btn-primary" id="create-btn">Create league</button>
+            </form>
+            <p id="create-message" class="message"></p>
+          </section>
+
+          <section class="card">
+            <h2>Join a league</h2>
+            <form id="join-form" class="league-form" novalidate>
+              <label class="field">
+                Invite code
+                <input id="invite-code" type="text" maxlength="6" placeholder="6 characters, e.g. K7Q2MX" autocomplete="off" required />
+              </label>
+              <button type="submit" class="btn btn-primary" id="join-btn">Join league</button>
+            </form>
+            <p id="join-message" class="message"></p>
+            <p class="muted small">Your return is measured from your portfolio value on the day you join, so everyone competes fairly.</p>
+          </section>
+        </div>
+
+        <section class="card">
+          <h2>Your leagues</h2>
+          <p class="muted" id="leagues-status">Loading...</p>
+          <div class="table-wrap">
+            <table id="leagues-table" class="hidden">
+              <thead>
+                <tr>
+                  <th>League</th>
+                  <th>Status</th>
+                  <th class="num">Members</th>
+                  <th class="num">Your rank</th>
+                  <th class="num">Your return</th>
+                  <th>Leader</th>
+                </tr>
+              </thead>
+              <tbody id="leagues-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="league-detail" class="hidden">
+        <p><a href="/leagues.html" id="back-link">&larr; All leagues</a></p>
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 id="detail-name"></h2>
+              <p class="muted small" id="detail-dates"></p>
+            </div>
+            <span class="status-pill" id="detail-status"></span>
+          </div>
+          <div class="invite-row">
+            <span class="muted">Invite code</span>
+            <strong class="invite-code" id="detail-code"></strong>
+            <button type="button" class="btn" id="copy-code">Copy</button>
+          </div>
+        </section>
+        <section class="card">
+          <h2>Leaderboard</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="num">Rank</th>
+                  <th>Player</th>
+                  <th class="num">Start value</th>
+                  <th class="num">Current value</th>
+                  <th class="num">Return</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-body"></tbody>
+            </table>
+          </div>
+          <p class="muted small" id="leaderboard-note"></p>
+        </section>
+      </section>
+
+      <p id="page-error" class="message error"></p>
     </main>
     <script type="module" src="/js/nav.js"></script>
     <script type="module" src="/js/leagues.js"></script>

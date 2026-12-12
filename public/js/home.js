@@ -17,6 +17,8 @@ const el = {
   ordersStatus: document.getElementById("home-orders-status"),
   orders: document.getElementById("home-orders"),
   serverStatus: document.getElementById("home-server-status"),
+  leaguesStatus: document.getElementById("home-leagues-status"),
+  leagues: document.getElementById("home-leagues"),
 };
 
 function signedMoney(value) {
@@ -158,6 +160,40 @@ async function loadOrders() {
   }
 }
 
+async function loadLeagues() {
+  try {
+    const leagues = await api.get("/api/leagues");
+    if (leagues.length === 0) {
+      showStatus(
+        el.leaguesStatus,
+        "You're not in a league yet. Create one and share the invite code with friends.",
+        false
+      );
+      return;
+    }
+
+    const rows = leagues.slice(0, 3).map((league) => {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = `/leagues.html?id=${league.id}`;
+      link.className = "ticker";
+      link.textContent = league.name;
+
+      const standing = document.createElement("span");
+      standing.append(
+        span(`#${league.yourRank} of ${league.memberCount} `, ""),
+        span(signedPercent(league.yourReturnPercent), gainClass(league.yourReturnPercent))
+      );
+      item.append(link, standing);
+      return item;
+    });
+    el.leagues.replaceChildren(...rows);
+    el.leaguesStatus.classList.add("hidden");
+  } catch (err) {
+    showStatus(el.leaguesStatus, `Could not load leagues: ${err.message}`, true);
+  }
+}
+
 async function loadServerStatus() {
   try {
     const health = await api.get("/api/health");
@@ -171,4 +207,5 @@ async function loadServerStatus() {
 loadPortfolioSummary();
 loadWatchlist();
 loadOrders();
+loadLeagues();
 loadServerStatus();
