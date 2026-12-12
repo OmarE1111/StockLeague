@@ -1,3 +1,5 @@
+// Reusable SVG line chart used by the portfolio value chart and the stock price chart.
+// Drawn by hand with SVG elements, so no chart library is needed.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const PAD = { top: 16, right: 12, bottom: 28, left: 84 };
 const UP_COLOR = "#22c55e";
@@ -5,6 +7,8 @@ const DOWN_COLOR = "#ef4444";
 
 const tooltipMoney = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
+// "2026-12-11" to a local Date. new Date("2026-12-11") would be UTC midnight,
+// which shows as the previous day in US time zones.
 function toLocalDate(isoDate) {
   const [year, month, day] = isoDate.split("-").map(Number);
   return new Date(year, month - 1, day);
@@ -32,6 +36,7 @@ function svgText(text, attributes) {
   return element;
 }
 
+// Whole dollars on the axis, unless the range is small enough that cents matter.
 function axisFormatter(min, max) {
   let digits = 0;
   if (max - min < 20) {
@@ -45,6 +50,9 @@ function axisFormatter(min, max) {
   });
 }
 
+// Draws points ({ date, value }, oldest first) into the given SVG, sized to wrap.
+// Green if the period ended up, red if down. Hovering shows the nearest day's value.
+// Returns { first, last, change, changePercent }, or null when there are no points.
 export function renderLineChart({ svg, wrap, tooltip, points, height }) {
   const width = wrap.clientWidth;
   svg.replaceChildren();
@@ -79,6 +87,7 @@ export function renderLineChart({ svg, wrap, tooltip, points, height }) {
   const plotTop = PAD.top;
   const plotBottom = height - PAD.bottom;
 
+    // Converts a point's position and value into pixel coordinates.
   function xAt(index) {
     if (points.length === 1) {
       return (plotLeft + plotRight) / 2;

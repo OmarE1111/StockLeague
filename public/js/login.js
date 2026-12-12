@@ -11,6 +11,8 @@ function showError(text) {
   message.className = "message error";
 }
 
+// Log in, then go to the dashboard. On failure, show the server's message
+// and clear the password field.
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const identifier = identifierInput.value.trim();

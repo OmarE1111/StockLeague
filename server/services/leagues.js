@@ -4,10 +4,16 @@ import { getPortfolio } from "./portfolio.js";
 import { marketClock } from "./snapshots.js";
 import { httpError } from "../utils/httpError.js";
 
+// Leagues: create, join by invite code, and rank members.
+// Members are ranked by % return since they joined, measured from their
+// portfolio value on the join day, so late joiners compete fairly.
+
+// Invite code alphabet without look-alike characters (no 0/O or 1/I).
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const CODE_LENGTH = 6;
 const MAX_LEAGUE_DAYS = 366;
 
+// Random 6-character invite code from a cryptographically secure generator.
 function makeInviteCode() {
   let code = "";
   for (let i = 0; i < CODE_LENGTH; i++) {
@@ -16,6 +22,7 @@ function makeInviteCode() {
   return code;
 }
 
+// "upcoming", "active" or "ended". ISO date strings compare correctly as text.
 function leagueStatus(startDate, endDate, today) {
   if (today < startDate) {
     return "upcoming";
@@ -43,6 +50,8 @@ function readString(value) {
   return value.trim();
 }
 
+// A user's live total value, cached for the length of one request so a user
+// who is in several leagues is only priced once.
 async function currentValue(userId, cache) {
   if (cache.has(userId)) {
     return cache.get(userId);
@@ -52,6 +61,8 @@ async function currentValue(userId, cache) {
   return portfolio.totalValue;
 }
 
+// A user's value on the league's last day, from the latest snapshot on or
+// before the end date. Used to freeze the standings of a finished league.
 async function finalValue(userId, endDate) {
   const result = await pool.query(
     `SELECT total_value FROM portfolio_snapshots
@@ -83,6 +94,8 @@ function publicLeague(row, userId, today) {
   };
 }
 
+// Creates a league starting today and adds the creator as the first member.
+// If the random invite code already exists, it retries with a new one.
 export async function createLeague(ownerId, body) {
   const name = readString(body.name);
   const endDate = readString(body.endDate);
@@ -130,6 +143,8 @@ export async function createLeague(ownerId, body) {
   throw httpError(500, "Could not create a unique invite code. Try again.");
 }
 
+// Adds the user to the league with this invite code, recording their current
+// portfolio value as their starting value.
 export async function joinLeague(userId, body) {
   const inviteCode = readString(body.inviteCode).toUpperCase();
   if (!/^[A-Z0-9]{6}$/.test(inviteCode)) {
@@ -163,6 +178,8 @@ export async function joinLeague(userId, body) {
   return getLeague(league.id, userId);
 }
 
+// Ranks all members of a league by % return. Finished leagues use the frozen
+// end-date values; active leagues use live values.
 async function buildLeaderboard(league, userId, today, valueCache) {
   const status = leagueStatus(league.start_date, league.end_date, today);
   const members = await pool.query(
@@ -203,6 +220,7 @@ async function buildLeaderboard(league, userId, today, valueCache) {
   return rows;
 }
 
+// League details plus leaderboard. Only members may view a league.
 export async function getLeague(leagueId, userId) {
   const id = Number(leagueId);
   if (!Number.isInteger(id) || id <= 0) {
@@ -227,6 +245,7 @@ export async function getLeague(leagueId, userId) {
   return { league: publicLeague(league, userId, today), leaderboard };
 }
 
+// Every league the user belongs to, with their rank, return and the leader.
 export async function listLeagues(userId) {
   const result = await pool.query(
     `SELECT ${LEAGUE_COLUMNS}

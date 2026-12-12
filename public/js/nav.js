@@ -1,5 +1,7 @@
 import { api } from "./api.js";
 
+// Runs on every page: if someone is logged in, replace the "Log in" link in
+// the header with their username and a Log out button.
 async function showSignedInUser() {
   const loginLink = document.querySelector('.site-header nav a[href="/login.html"]');
   if (!loginLink) {

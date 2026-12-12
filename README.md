@@ -2,14 +2,16 @@
 
 Paper-trading web app: research real stocks, trade with $100,000 of virtual cash, and compete in private leagues.
 
-Stack: vanilla JavaScript (ES modules), Node + Express, PostgreSQL.
+Stack: HTML, CSS and vanilla JavaScript (ES modules) on the front end; Node + Express and PostgreSQL on the back end. Market data comes from Finnhub (quotes, search, news) and Twelve Data (price history).
+
+Dependencies (installed by `npm install`): `express`, `pg`, `dotenv`, `bcryptjs`, `express-session`, `connect-pg-simple`. No front-end framework or build step.
 
 ## Getting started
 
-1. Install [Node.js](https://nodejs.org) 20 or newer and PostgreSQL ([Postgres.app](https://postgresapp.com) on Mac is the easiest).
+1. Install [Node.js](https://nodejs.org) 20 or newer and PostgreSQL ([Postgres.app](https://postgresapp.com) or `brew install postgresql@15` on Mac). Make sure Postgres is running (`pg_isready` should say "accepting connections").
 2. Clone the repo and install packages:
    ```bash
-   git clone <repo-url>
+   git clone https://github.com/OmarE1111/StockLeague.git
    cd StockLeague
    npm install
    ```
@@ -34,6 +36,39 @@ Stack: vanilla JavaScript (ES modules), Node + Express, PostgreSQL.
    npm run dev
    ```
    Open http://localhost:3000/signup.html, create an account, and you land on the dashboard with $100,000 of virtual cash.
+
+## Walkthrough of the proposal scenarios
+
+After setup, open http://localhost:3000 and follow these steps. To test leagues you need two accounts, so use a second browser or a private window for the second user.
+
+### Scenario 1: Research a stock
+1. Go to `/signup.html` and create an account. You land on the dashboard with $100,000.
+2. Type a ticker (for example `NVDA`) in the dashboard box and press **Go**, or open **Stocks** and search by company name.
+3. The stock page shows the live price, daily change, open, high, low and previous close, a **price history chart** (1W, 1M, 3M, 6M, 1Y, hover for each day's close), and recent news.
+
+### Scenario 2: Track a watchlist
+1. On a stock page, click **Add to watchlist**.
+2. Open **Watchlist** to see saved stocks, or remove one. The dashboard also shows the first five with live prices.
+
+### Scenario 3: Place a paper trade and review the portfolio
+1. On a stock page, click **Trade**. The portfolio page opens with that stock quoted.
+2. Choose **Buy**, enter a number of shares, click **Review order**, then **Confirm**.
+3. The portfolio page updates: cash, positions with average cost and profit or loss, order history, and the **Portfolio value** chart.
+4. Edge cases to try: sell more shares than you own, buy more than your cash allows, or quote a fake ticker such as `ZZZZ`. Each shows a clear error and changes nothing.
+
+### Scenario 4: Compete in a league
+1. Open **Leagues**, enter a name and end date, and click **Create league**. Copy the 6-character invite code.
+2. As a second user, open **Leagues**, paste the code and click **Join league**.
+3. The leaderboard ranks members by % return since they joined. The dashboard shows your rank in each league.
+4. When a league's end date passes, the leaderboard freezes on each member's value from that day.
+
+## Differences from the proposal
+
+- **Price charts** are line charts of daily closing prices instead of candlesticks, with a 6M range in place of 1D (intraday history uses more of Twelve Data's free daily quota).
+- **Watchlist** supports adding, viewing and removing stocks. Sparklines, sorting, undo and 60-second auto-refresh were not built.
+- **Order panel** opens on the portfolio page from the stock page's Trade button rather than sliding in over the stock page.
+- **Sector pie chart** on the portfolio page was not built.
+- **Market data cache** lives in server memory (15 seconds for quotes, 1 hour for price history) rather than the `quote_cache` table.
 
 ## Project structure
 

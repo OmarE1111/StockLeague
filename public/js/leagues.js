@@ -1,5 +1,7 @@
 import { api } from "./api.js";
 
+// Leagues page. leagues.html shows create/join forms and your leagues;
+// leagues.html?id=N shows one league's leaderboard.
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
 const el = {
@@ -81,6 +83,7 @@ function setMessage(element, text, kind) {
   element.className = `message ${kind}`;
 }
 
+// Switches to a league's detail view by updating the URL (keeps Back working).
 function openLeague(id) {
   const url = new URL(window.location.href);
   url.searchParams.set("id", String(id));
@@ -161,6 +164,7 @@ async function loadLeagueDetail(id) {
   }
 }
 
+// Shows the list or the detail view, depending on ?id= in the URL.
 function showPage() {
   const id = new URL(window.location.href).searchParams.get("id");
   if (id) {

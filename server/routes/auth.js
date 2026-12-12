@@ -5,11 +5,14 @@ import { httpError } from "../utils/httpError.js";
 
 const router = Router();
 
+// Account routes: sign up, log in, log out, and "who am I".
+// Passwords are hashed with bcrypt; logins are tracked with server-side sessions.
 const SALT_ROUNDS = 10;
 const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,40}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 8;
 
+// The user fields that are safe to send to the browser (never the password hash).
 function publicUser(row) {
   return {
     id: row.id,
@@ -26,6 +29,8 @@ function readString(value) {
   return value.trim();
 }
 
+// Logs the user in. regenerate() issues a brand new session ID first,
+// which prevents session fixation attacks.
 function startSession(req, userId) {
   return new Promise((resolve, reject) => {
     req.session.regenerate((err) => {
@@ -45,6 +50,8 @@ function startSession(req, userId) {
   });
 }
 
+// POST /api/auth/signup: validate input, reject taken names, hash the password,
+// create the user (with the default $100,000 cash), and log them in.
 router.post("/signup", async (req, res) => {
   const body = req.body || {};
   const username = readString(body.username);
@@ -94,6 +101,9 @@ router.post("/signup", async (req, res) => {
   res.status(201).json({ user: publicUser(user) });
 });
 
+// POST /api/auth/login: accepts a username or an email plus a password.
+// Wrong password and unknown user return the same message, so the form
+// cannot be used to discover which accounts exist.
 router.post("/login", async (req, res) => {
   const body = req.body || {};
   const identifier = readString(body.identifier).toLowerCase();
@@ -126,6 +136,7 @@ router.post("/login", async (req, res) => {
   res.json({ user: publicUser(user) });
 });
 
+// POST /api/auth/logout: deletes the session on the server and clears the cookie.
 router.post("/logout", (req, res, next) => {
   req.session.destroy((err) => {
     if (err) {
@@ -137,6 +148,7 @@ router.post("/logout", (req, res, next) => {
   });
 });
 
+// GET /api/auth/me: the logged-in user, or { user: null }. Used by the header on every page.
 router.get("/me", async (req, res) => {
   if (!req.session.userId) {
     res.json({ user: null });

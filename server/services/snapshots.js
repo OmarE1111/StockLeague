@@ -2,6 +2,8 @@ import { pool } from "../db.js";
 import { getPortfolio, STARTING_CASH } from "./portfolio.js";
 import { httpError } from "../utils/httpError.js";
 
+// Daily portfolio snapshots and the history behind the portfolio value chart.
+// Once per trading day, after the market closes, every user's total value is saved.
 const MARKET_TIME_ZONE = "America/New_York";
 const SNAPSHOT_HOUR = 16;
 const SNAPSHOT_MINUTE = 15;
@@ -13,6 +15,8 @@ const RANGE_DAYS = {
   "3M": 90,
 };
 
+// Current date and time in the market's time zone (New York),
+// so "today" and "after close" mean the same thing wherever the server runs.
 export function marketClock(now = new Date()) {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: MARKET_TIME_ZONE,
@@ -38,6 +42,7 @@ export function marketClock(now = new Date()) {
   };
 }
 
+// True on weekdays after 4:15 PM Eastern, when closing prices are settled.
 function isAfterClose(clock) {
   if (clock.weekday === "Sat" || clock.weekday === "Sun") {
     return false;
@@ -48,6 +53,9 @@ function isAfterClose(clock) {
   return clock.hour === SNAPSHOT_HOUR && clock.minute >= SNAPSHOT_MINUTE;
 }
 
+// Saves every user's current total value for the given date.
+// Re-running on the same date updates the value instead of duplicating it.
+// One user's failure is logged and skipped so the others are still saved.
 export async function takeSnapshots(snapshotDate) {
   const users = await pool.query("SELECT id FROM users ORDER BY id");
   let saved = 0;
@@ -81,6 +89,8 @@ async function snapshotsExistFor(snapshotDate) {
   return result.rows.length > 0;
 }
 
+// Checks every 10 minutes whether today's snapshots are due and missing.
+// unref() lets the process exit normally even though the timer is running.
 export function startSnapshotScheduler() {
   let running = false;
 
@@ -112,6 +122,9 @@ export function startSnapshotScheduler() {
   timer.unref();
 }
 
+// Points for the portfolio value chart: { date, value } from oldest to newest.
+// Starts at $100,000 on the signup date (if it falls in the range), then one
+// point per saved snapshot, and ends with today's live value.
 export async function getHistory(userId, rawRange) {
   let range = "1M";
   if (typeof rawRange === "string" && rawRange !== "") {

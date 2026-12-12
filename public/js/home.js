@@ -1,5 +1,8 @@
 import { api } from "./api.js";
 
+// Dashboard: summary cards, a short watchlist with live prices,
+// recent trades, and the user's leagues. Each section loads independently,
+// so one failing request does not blank the whole page.
 const WATCHLIST_PREVIEW = 5;
 const ORDERS_PREVIEW = 5;
 
@@ -87,6 +90,7 @@ async function loadPortfolioSummary() {
   }
 }
 
+// One watchlist row; the price fills in when its quote arrives.
 async function buildWatchlistRow(ticker) {
   const item = document.createElement("li");
 
