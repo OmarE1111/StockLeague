@@ -1,4 +1,5 @@
 import { api } from "./api.js";
+import { renderLineChart } from "./lineChart.js";
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
@@ -6,7 +7,11 @@ const state = {
   quote: null,
   side: "BUY",
   portfolio: null,
+  range: "1M",
+  history: [],
 };
+
+const CHART_HEIGHT = 260;
 
 const el = {
   totalValue: document.getElementById("total-value"),
@@ -36,6 +41,11 @@ const el = {
   ordersTable: document.getElementById("orders-table"),
   ordersBody: document.getElementById("orders-body"),
   pageError: document.getElementById("page-error"),
+  rangeButtons: document.querySelectorAll(".range-btn"),
+  chart: document.getElementById("chart"),
+  chartWrap: document.getElementById("chart-wrap"),
+  chartTooltip: document.getElementById("chart-tooltip"),
+  chartChange: document.getElementById("chart-change"),
 };
 
 function show(element) {
@@ -170,6 +180,56 @@ function renderOrders(orders) {
   }
 }
 
+
+function renderChart() {
+  const result = renderLineChart({
+    svg: el.chart,
+    wrap: el.chartWrap,
+    tooltip: el.chartTooltip,
+    points: state.history,
+    height: CHART_HEIGHT,
+  });
+  if (!result) {
+    el.chartChange.textContent = "";
+    return;
+  }
+  el.chartChange.textContent = `${signedMoney(result.change)} (${signedPercent(result.changePercent)}) over this period`;
+  el.chartChange.className = `chart-change ${gainClass(result.change)}`;
+}
+
+async function loadHistory() {
+  try {
+    const history = await api.get(`/api/portfolio/history?range=${encodeURIComponent(state.range)}`);
+    state.history = history.points;
+    renderChart();
+  } catch (err) {
+    state.history = [];
+    renderChart();
+    el.chartChange.textContent = `Could not load history: ${err.message}`;
+    el.chartChange.className = "chart-change loss";
+  }
+}
+
+for (const button of el.rangeButtons) {
+  button.addEventListener("click", () => {
+    state.range = button.dataset.range;
+    for (const other of el.rangeButtons) {
+      if (other === button) {
+        other.classList.add("active");
+      } else {
+        other.classList.remove("active");
+      }
+    }
+    loadHistory();
+  });
+}
+
+let resizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(renderChart, 150);
+});
+
 async function loadPortfolio() {
   try {
     const [portfolio, orders] = await Promise.all([api.get("/api/portfolio"), api.get("/api/trades")]);
@@ -292,6 +352,7 @@ el.confirmBtn.addEventListener("click", async () => {
     );
     await loadPortfolio();
     updateEstimate();
+    loadHistory();
   } catch (err) {
     setMessage(err.message, "error");
   } finally {
@@ -308,3 +369,4 @@ if (startTicker) {
 }
 
 loadPortfolio();
+loadHistory();

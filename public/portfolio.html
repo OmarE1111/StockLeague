@@ -41,6 +41,24 @@
         </div>
       </section>
 
+      <section class="card chart-card">
+        <div class="card-header">
+          <h2>Portfolio value</h2>
+          <div class="range-buttons" id="range-buttons">
+            <button type="button" class="range-btn" data-range="1W">1W</button>
+            <button type="button" class="range-btn active" data-range="1M">1M</button>
+            <button type="button" class="range-btn" data-range="3M">3M</button>
+            <button type="button" class="range-btn" data-range="ALL">All</button>
+          </div>
+        </div>
+        <p class="chart-change" id="chart-change"></p>
+        <div class="chart-wrap" id="chart-wrap">
+          <svg id="chart" role="img" aria-label="Portfolio value over time"></svg>
+          <div class="chart-tooltip hidden" id="chart-tooltip"></div>
+        </div>
+        <p class="muted small" id="chart-note">One point per trading day, saved after the market closes. The last point is your live value.</p>
+      </section>
+
       <div class="layout">
         <section class="card order-panel">
           <h2>Trade</h2>

@@ -11,6 +11,7 @@ import watchlistRouter from "./routes/watchlist.js";
 import tradesRouter from "./routes/trades.js";
 import portfolioRouter from "./routes/portfolio.js";
 import leaguesRouter from "./routes/leagues.js";
+import { startSnapshotScheduler } from "./services/snapshots.js";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -67,4 +68,7 @@ app.use((err, req, res, next) => {
 
 app.listen(PORT, () => {
   console.log(`StockLeague running at http://localhost:${PORT}`);
+  if (process.env.DISABLE_SNAPSHOTS !== "true") {
+    startSnapshotScheduler();
+  }
 });

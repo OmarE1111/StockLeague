@@ -61,6 +61,22 @@
             <p class="stat"><span class="stat-label">Low</span><span id="stock-low" class="stat-value"></span></p>
             <p class="stat"><span class="stat-label">Previous close</span><span id="stock-close" class="stat-value"></span></p>
           </div>
+
+          <div class="card-header price-chart-header">
+            <h3>Price history</h3>
+            <div class="range-buttons">
+              <button type="button" class="range-btn" data-range="1W">1W</button>
+              <button type="button" class="range-btn active" data-range="1M">1M</button>
+              <button type="button" class="range-btn" data-range="3M">3M</button>
+              <button type="button" class="range-btn" data-range="6M">6M</button>
+              <button type="button" class="range-btn" data-range="1Y">1Y</button>
+            </div>
+          </div>
+          <p class="chart-change" id="price-chart-change"></p>
+          <div class="chart-wrap" id="price-chart-wrap">
+            <svg id="price-chart" role="img" aria-label="Closing price history"></svg>
+            <div class="chart-tooltip hidden" id="price-chart-tooltip"></div>
+          </div>
         </div>
       </section>
 

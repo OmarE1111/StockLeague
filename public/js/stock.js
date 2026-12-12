@@ -1,4 +1,5 @@
 import { api } from "./api.js";
+import { renderLineChart } from "./lineChart.js";
 
 const searchForm = document.getElementById("stock-search-form");
 const searchInput = document.getElementById("stock-search-input");
@@ -20,6 +21,16 @@ const newsStatus = document.getElementById("stock-news-status");
 const newsList = document.getElementById("stock-news");
 
 let selectedTicker = null;
+let chartRange = "1M";
+let chartPoints = [];
+let chartRequest = 0;
+
+const CHART_HEIGHT = 260;
+const chartSvg = document.getElementById("price-chart");
+const chartWrap = document.getElementById("price-chart-wrap");
+const chartTooltip = document.getElementById("price-chart-tooltip");
+const chartChange = document.getElementById("price-chart-change");
+const rangeButtons = document.querySelectorAll(".range-btn");
 
 function formatMoney(value) {
   if (typeof value !== "number") return "—";
@@ -83,6 +94,7 @@ async function loadStock(ticker) {
 
     detailStatus.textContent = "";
     detail.classList.remove("hidden");
+    loadPriceHistory(quote.ticker);
 
     if (news) {
       renderNews(news);
@@ -97,6 +109,75 @@ async function loadStock(ticker) {
     addWatchlistButton.disabled = false;
   }
 }
+
+function drawPriceChart() {
+  const result = renderLineChart({
+    svg: chartSvg,
+    wrap: chartWrap,
+    tooltip: chartTooltip,
+    points: chartPoints,
+    height: CHART_HEIGHT,
+  });
+  if (!result) {
+    return;
+  }
+  let sign = "";
+  let className = "chart-change loss";
+  if (result.change >= 0) {
+    sign = "+";
+    className = "chart-change gain";
+  }
+  chartChange.textContent = `${sign}${formatMoney(result.change)} (${sign}${result.changePercent.toFixed(2)}%) over this period`;
+  chartChange.className = className;
+}
+
+async function loadPriceHistory(ticker) {
+  chartRequest = chartRequest + 1;
+  const requestId = chartRequest;
+  chartChange.textContent = "Loading price history...";
+  chartChange.className = "chart-change muted";
+  chartPoints = [];
+  drawPriceChart();
+
+  try {
+    const history = await api.get(
+      `/api/stocks/${encodeURIComponent(ticker)}/history?range=${encodeURIComponent(chartRange)}`
+    );
+    if (requestId !== chartRequest) {
+      return;
+    }
+    chartPoints = history.points;
+    drawPriceChart();
+  } catch (err) {
+    if (requestId !== chartRequest) {
+      return;
+    }
+    chartChange.textContent = `Price history unavailable: ${err.message}`;
+    chartChange.className = "chart-change muted";
+  }
+}
+
+for (const button of rangeButtons) {
+  button.addEventListener("click", () => {
+    chartRange = button.dataset.range;
+    for (const other of rangeButtons) {
+      if (other === button) {
+        other.classList.add("active");
+      } else {
+        other.classList.remove("active");
+      }
+    }
+    if (selectedTicker) {
+      loadPriceHistory(selectedTicker);
+    }
+  });
+}
+
+let resizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(drawPriceChart, 150);
+});
 
 function renderNews(news) {
   newsList.replaceChildren();

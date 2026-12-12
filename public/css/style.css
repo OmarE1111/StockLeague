@@ -434,3 +434,146 @@ tr.clickable:hover {
 .auth-form input {
   width: 100%;
 }
+
+.chart-card {
+  margin-top: 1.25rem;
+}
+
+.range-buttons {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.range-btn {
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.range-btn.active {
+  background: #21252e;
+  color: var(--text);
+}
+
+.chart-change {
+  margin: 0.25rem 0 0.75rem;
+  font-weight: 600;
+}
+
+.chart-wrap {
+  position: relative;
+  width: 100%;
+  height: 260px;
+}
+
+#chart {
+  display: block;
+  width: 100%;
+  height: 260px;
+}
+
+.chart-tooltip {
+  position: absolute;
+  top: 0;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.price-chart-header {
+  margin-top: 1.25rem;
+}
+
+.price-chart-header h3 {
+  margin: 0;
+}
+
+input[type="date"] {
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  color-scheme: dark;
+}
+
+.league-forms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+.league-forms .card {
+  margin-bottom: 1.25rem;
+}
+
+.league-form input {
+  width: 100%;
+}
+
+#invite-code {
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+.status-pill {
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.status-pill.active {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.status-pill.ended {
+  color: var(--muted);
+}
+
+.status-pill.upcoming {
+  color: #f5b544;
+  border-color: #f5b544;
+}
+
+.invite-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 0.75rem;
+}
+
+.invite-code {
+  font-family: "JetBrains Mono", "Courier New", monospace;
+  font-size: 1.4rem;
+  letter-spacing: 0.15em;
+}
+
+tr.you td {
+  background: rgba(34, 197, 94, 0.08);
+}
+
+@media (max-width: 800px) {
+  .league-forms {
+    grid-template-columns: 1fr;
+  }
+}
+
+a.btn {
+  display: inline-block;
+  text-decoration: none;
+}

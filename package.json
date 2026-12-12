@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "node --watch server/index.js",
     "start": "node server/index.js",
-    "db:setup": "node scripts/setup-db.js"
+    "db:setup": "node scripts/setup-db.js",
+    "snapshot": "node scripts/take-snapshot.js"
   },
   "engines": {
     "node": ">=20"
