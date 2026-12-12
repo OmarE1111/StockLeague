@@ -158,6 +158,8 @@ const HISTORY_RANGES = {
   "1Y": 252,
 };
 
+// Daily closing prices for a ticker over a range, oldest first: { ticker, range, points }.
+// Twelve Data reports errors inside a 200 response, so status "error" is checked too.
 export async function getHistory(rawTicker, rawRange = "1M") {
   const ticker = normalizeTicker(rawTicker);
 

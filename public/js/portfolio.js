@@ -1,6 +1,7 @@
 import { api } from "./api.js";
 import { renderLineChart } from "./lineChart.js";
 
+// Portfolio page: summary, value chart, order panel, positions and order history.
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
 const state = {
@@ -113,6 +114,8 @@ function renderSummary(portfolio) {
   el.totalReturn.className = `stat-value ${gainClass(portfolio.totalReturn)}`;
 }
 
+// Positions table. Clicking a row loads that stock into the order panel.
+// A * after the price means it could not be fetched and cost is shown instead.
 function renderPositions(positions) {
   el.positionsBody.replaceChildren();
   if (positions.length === 0) {
@@ -230,6 +233,7 @@ window.addEventListener("resize", () => {
   resizeTimer = setTimeout(renderChart, 150);
 });
 
+// Loads the portfolio and order history together and redraws both.
 async function loadPortfolio() {
   try {
     const [portfolio, orders] = await Promise.all([api.get("/api/portfolio"), api.get("/api/trades")]);
@@ -243,6 +247,7 @@ async function loadPortfolio() {
   }
 }
 
+// Live estimate (shares x quoted price) and shares owned, shown while typing.
 function updateEstimate() {
   if (!state.quote) {
     return;
@@ -269,6 +274,7 @@ function setSide(side) {
   updateEstimate();
 }
 
+// Fetches a live quote and opens the order form for that ticker.
 async function loadQuote(ticker) {
   setMessage("Loading quote...", "");
   hide(el.confirmBox);
@@ -333,6 +339,8 @@ el.cancelBtn.addEventListener("click", () => {
   show(el.orderForm);
 });
 
+// Sends the order. The server re-checks the price, cash and shares itself;
+// the estimate shown here is only a preview.
 el.confirmBtn.addEventListener("click", async () => {
   el.confirmBtn.disabled = true;
   try {
@@ -362,6 +370,7 @@ el.confirmBtn.addEventListener("click", async () => {
   }
 });
 
+// portfolio.html?ticker=NVDA (from the stock page's Trade button) opens that quote.
 const startTicker = new URLSearchParams(window.location.search).get("ticker");
 if (startTicker) {
   el.tickerInput.value = startTicker;

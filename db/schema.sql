@@ -1,3 +1,7 @@
+-- StockLeague schema. Money columns are NUMERIC (exact decimals, never floating point).
+-- CHECK constraints make the database itself reject impossible values.
+
+-- One row per account. Every user starts with $100,000 of virtual cash.
 CREATE TABLE IF NOT EXISTS users (
   id            SERIAL PRIMARY KEY,
   username      VARCHAR(40)  NOT NULL UNIQUE,
@@ -7,6 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
   created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
 
+-- Stocks a user follows. The primary key prevents duplicates.
 CREATE TABLE IF NOT EXISTS watchlist_items (
   user_id  INTEGER     NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   ticker   VARCHAR(10) NOT NULL,
@@ -14,6 +19,7 @@ CREATE TABLE IF NOT EXISTS watchlist_items (
   PRIMARY KEY (user_id, ticker)
 );
 
+-- Every filled buy or sell, kept as the user's order history.
 CREATE TABLE IF NOT EXISTS orders (
   id         SERIAL PRIMARY KEY,
   user_id    INTEGER       NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -24,6 +30,8 @@ CREATE TABLE IF NOT EXISTS orders (
   created_at TIMESTAMPTZ   NOT NULL DEFAULT NOW()
 );
 
+-- Shares currently held, one row per user and ticker. avg_cost is the weighted
+-- average price paid. A position is deleted when its last share is sold.
 CREATE TABLE IF NOT EXISTS positions (
   user_id  INTEGER       NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   ticker   VARCHAR(10)   NOT NULL,
@@ -32,6 +40,8 @@ CREATE TABLE IF NOT EXISTS positions (
   PRIMARY KEY (user_id, ticker)
 );
 
+-- Each user's total value at the end of each trading day (feeds the value chart
+-- and freezes league standings when a league ends).
 CREATE TABLE IF NOT EXISTS portfolio_snapshots (
   user_id       INTEGER       NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   snapshot_date DATE          NOT NULL,
@@ -39,6 +49,7 @@ CREATE TABLE IF NOT EXISTS portfolio_snapshots (
   PRIMARY KEY (user_id, snapshot_date)
 );
 
+-- Private competitions, joined with a 6-character invite code.
 CREATE TABLE IF NOT EXISTS leagues (
   id          SERIAL PRIMARY KEY,
   name        VARCHAR(80) NOT NULL,
@@ -49,6 +60,8 @@ CREATE TABLE IF NOT EXISTS leagues (
   CHECK (end_date > start_date)
 );
 
+-- Who is in which league. starting_value is the member's portfolio value on the
+-- day they joined; their league return is measured from it.
 CREATE TABLE IF NOT EXISTS league_members (
   league_id      INTEGER       NOT NULL REFERENCES leagues(id) ON DELETE CASCADE,
   user_id        INTEGER       NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -57,6 +70,7 @@ CREATE TABLE IF NOT EXISTS league_members (
   PRIMARY KEY (league_id, user_id)
 );
 
+-- Reserved for a database-backed market data cache (the app currently caches in memory).
 CREATE TABLE IF NOT EXISTS quote_cache (
   ticker     VARCHAR(10) NOT NULL,
   kind       VARCHAR(10) NOT NULL CHECK (kind IN ('quote', 'profile', 'history', 'news')),

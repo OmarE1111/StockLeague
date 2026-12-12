@@ -131,6 +131,8 @@ function drawPriceChart() {
   chartChange.className = className;
 }
 
+// Loads closing prices for the selected range. requestId ignores a slow,
+// older response if the user has already switched stock or range.
 async function loadPriceHistory(ticker) {
   chartRequest = chartRequest + 1;
   const requestId = chartRequest;

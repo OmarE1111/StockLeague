@@ -4,6 +4,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { pool } from "../server/db.js";
 
+// Creates all tables (db/schema.sql) and the demo user (db/seed.sql).
+// Both files only create what is missing, so this is safe to run again.
 const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 async function runFile(fileName) {

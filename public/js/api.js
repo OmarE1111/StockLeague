@@ -1,3 +1,6 @@
+// The one place every page talks to the server.
+// Sends JSON, parses the JSON reply, turns error replies into thrown Errors
+// with the server's message, and sends logged-out users to the login page.
 async function request(method, url, body) {
   const options = {
     method,
@@ -33,6 +36,7 @@ async function request(method, url, body) {
   return data;
 }
 
+// Shortcuts used by the pages: api.get(url), api.post(url, body), and so on.
 export const api = {
   get(url) {
     return request("GET", url);

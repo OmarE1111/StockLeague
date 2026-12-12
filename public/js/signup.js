@@ -16,6 +16,8 @@ function showError(text) {
   message.className = "message error";
 }
 
+// Same rules as the server, checked here first for instant feedback.
+// Returns an error message, or "" when everything is valid.
 function validate(username, email, password, confirmPassword) {
   if (!USERNAME_PATTERN.test(username)) {
     return "Username must be 3 to 40 letters, numbers or underscores.";
@@ -32,6 +34,7 @@ function validate(username, email, password, confirmPassword) {
   return "";
 }
 
+// Create the account; the server logs the new user in, then we go to the dashboard.
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const username = usernameInput.value.trim();
